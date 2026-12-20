@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>합격 기준 테스트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>🧪 합격 기준 테스트</h1>
+      <p class="sub">이 페이지를 열 때마다 시뮬레이션을 새로 실행해요. <a href="index.html">앱으로 돌아가기</a></p>
+    </header>
+    <section class="card"><h2>결과</h2><ol id="criteria" class="log"></ol></section>
+    <section class="card"><h2>상황별 질문 수 <small>(에이전트 / 정해진 순서)</small></h2><ul id="situations" class="board-list"></ul></section>
+    <section class="card"><h2>막히는 상황 3개</h2><ul id="dead-ends" class="board-list"></ul></section>
+    <p class="foot">앱이 아직 모르는 식당 정보는 시뮬레이션용 가상 값으로 채워서 실행해요. 실제 식당 정보가 맞는지까지 확인하는 테스트는 아니에요.</p>
+  </main>
+  <script src="restaurants.js"></script>
+  <script src="common.js"></script>
+  <script src="agent.js"></script>
+  <script src="simulation.js"></script>
+  <script>
+    const result = runCriteria();
+    const end = (x) => x.state.decided?.name ?? "멈춤";
+    const row = (a, b) => `<li><span>${a}</span><span class="when">${b}</span></li>`;
+    document.getElementById("criteria").innerHTML = result.criteria.map((c) => `<li><b>${c.pass ? "✅" : "❌"} ${c.name}</b><p>${c.detail}</p></li>`).join("");
+    document.getElementById("situations").innerHTML = SITUATIONS.map((s, i) => row(s.name, `${result.agent[i].state.questions} / ${result.fixed[i].state.questions}`)).join("");
+    document.getElementById("dead-ends").innerHTML = DEAD_ENDS.map((s, i) => row(s.name, `${result.deadEnds[i].state.relaxed.map((k) => SOFT_LABELS[k]).join(", ") || "안 풂"} → ${end(result.deadEnds[i])}`)).join("");
+  </script>
+</body>
+</html>
