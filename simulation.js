@@ -49,8 +49,8 @@ function violations(r, people, when, truth) {
   });
   const arrive = new Date(when.getTime() + r.walk * 60000);
   const clock = arrive.toTimeString().slice(0, 5);
-  const weekdayLunch = ![0, 6].includes(arrive.getDay()) && clock >= WEEKDAY_LUNCH.from && clock <= WEEKDAY_LUNCH.to;
-  const known = weekdayLunch || (r.hours !== null && r.breakTime !== null && r.closedDays !== null);
+  const lunch = clock >= LUNCH_HOURS.from && clock <= LUNCH_HOURS.to;
+  const known = lunch || (r.hours !== null && r.breakTime !== null && r.closedDays !== null);
   if (r.closedDays && r.closedDays.includes(arrive.getDay())) found.push("휴무일");
   if (r.hours && r.hours[0] < r.hours[1] && (clock < r.hours[0] || clock >= r.hours[1])) found.push("영업시간 밖");
   if (r.breakTime && r.breakTime.length && clock >= r.breakTime[0] && clock < r.breakTime[1]) found.push("브레이크타임");

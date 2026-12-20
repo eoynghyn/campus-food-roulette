@@ -12,9 +12,9 @@
 // breakTime   브레이크타임 ["15:00", "17:00"], 없으면 []
 // closedDays  쉬는 요일 [0]=일요일 … [6]=토요일, 없으면 []
 
-// 15곳 모두 평일 점심에는 영업하고 평일 휴무가 없다 (지도 앱이 아니라 직접 다녀 본 경험 기준).
-// 그래서 이 시간에 도착하면 영업 여부를 묻지 않고, 주말이나 다른 시간에는 사용자에게 확인한다.
-const WEEKDAY_LUNCH = { from: "11:30", to: "13:30" };
+// 15곳 모두 평일 점심에는 영업한다 (지도 앱이 아니라 직접 다녀 본 경험 기준).
+// 주말 영업은 확인하지 않았지만 평일과 같다고 보고, 점심이 아닌 시간에만 사용자에게 확인한다. (알려진 한계)
+const LUNCH_HOURS = { from: "11:30", to: "13:30" };
 
 const RESTAURANTS = [
   { name: "필라프에빠지다", category: "양식", price: 12000, walk: 5, moods: ["quick", "hearty"], mapUrl: "", hours: null, breakTime: null, closedDays: null },
