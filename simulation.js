@@ -10,7 +10,7 @@ function seeded(seed) {
   };
 }
 
-const person = (budget, time, avoid = [], mood = null, skip = null) => ({ budget: budget ?? Infinity, time: time ?? Infinity, avoid, mood, skip });
+const person = (budget, time, mood = null, skip = null) => ({ budget: budget ?? Infinity, time: time ?? Infinity, mood, skip });
 const at = (day, hh, mm) => new Date(2026, 11, day, hh, mm); // 2026년 12월, 21일이 월요일
 
 // 기준 2, 3: 미리 만든 상황 10개
@@ -18,41 +18,34 @@ const SITUATIONS = [
   { name: "조건이 거의 없는 2명", when: at(21, 12, 0), people: [person(), person(10000)] },
   { name: "돈을 아끼는 3명", when: at(21, 12, 10), people: [person(7000), person(9000), person(10000)] },
   { name: "수업이 곧 있는 3명", when: at(22, 12, 20), people: [person(null, 40), person(10000, 60), person()] },
-  { name: "매운 걸 못 먹는 사람이 있는 4명", when: at(22, 12, 0), people: [person(10000, 60, ["매운 음식"]), person(null, 90, [], "hearty"), person(10000), person()] },
-  { name: "해산물을 못 먹는 사람이 있는 2명", when: at(23, 11, 40), people: [person(null, 90, ["해산물"], "babyak"), person(10000, null, [], "hearty")] },
-  { name: "기분이 서로 다른 3명", when: at(23, 12, 0), people: [person(null, null, [], "spicy"), person(10000, null, [], "hearty"), person(null, 90, [], "quick")] },
-  { name: "안 당기는 종류가 다른 4명", when: at(24, 12, 0), people: [person(10000, null, [], null, "중식"), person(null, null, [], null, "양식"), person(), person(null, 90, [], null, "분식")] },
-  { name: "조건이 많은 5명", when: at(24, 12, 30), people: [person(9000, 60), person(10000, 90, ["해산물"]), person(null, 60, [], "hearty"), person(10000, 60, [], null, "일식"), person()] },
-  { name: "밥약 2명", when: at(28, 12, 0), people: [person(null, null, [], "babyak"), person(null, null, [], "babyak")] },
-  { name: "최근에 두 곳을 다녀온 3명", when: at(28, 12, 0), recent: ["한솥도시락", "맛나분식"], people: [person(9000, 60), person(10000, 60, [], "quick"), person(null, 60)] },
+  { name: "한 명만 든든한 게 당기는 4명", when: at(22, 12, 0), people: [person(10000, 60), person(null, 90, "hearty"), person(10000), person()] },
+  { name: "기분과 예산이 다른 2명", when: at(23, 11, 40), people: [person(null, 90, "babyak"), person(10000, null, "hearty")] },
+  { name: "기분이 서로 다른 3명", when: at(23, 12, 0), people: [person(null, null, "spicy"), person(10000, null, "hearty"), person(null, 90, "quick")] },
+  { name: "안 당기는 종류가 다른 4명", when: at(24, 12, 0), people: [person(10000, null, null, "중식"), person(null, null, null, "양식"), person(), person(null, 90, null, "분식")] },
+  { name: "조건이 많은 5명", when: at(24, 12, 30), people: [person(9000, 60), person(10000, 90), person(null, 60, "hearty"), person(10000, 60, null, "일식"), person()] },
+  { name: "밥약 2명", when: at(28, 12, 0), people: [person(null, null, "babyak"), person(null, null, "babyak")] },
+  { name: "최근에 두 곳을 다녀온 3명", when: at(28, 12, 0), recent: ["한솥도시락", "맛나분식"], people: [person(9000, 60), person(10000, 60, "quick"), person(null, 60)] },
 ];
 
 // 기준 4: 중간에 후보가 0곳이 되도록 만든 상황 3개
 const DEAD_ENDS = [
   { name: "싼 곳 2곳을 이미 다 다녀옴", when: at(21, 12, 0), recent: ["파랑새분식", "한솥도시락"], people: [person(7000), person(7000)] },
-  { name: "매운 게 당기는데 중식은 싫음", when: at(22, 12, 0), people: [person(9000, null, [], "spicy", "중식"), person(9000, null, [], "spicy", "중식")] },
-  { name: "밥약인데 갈 만한 곳은 최근에 다녀옴", when: at(23, 12, 0), recent: ["폴바나", "더라멘"], people: [person(10000, null, [], "babyak"), person(10000, null, [], "babyak")] },
+  { name: "매운 게 당기는데 중식은 싫음", when: at(22, 12, 0), people: [person(9000, null, "spicy", "중식"), person(9000, null, "spicy", "중식")] },
+  { name: "밥약인데 갈 만한 곳은 최근에 다녀옴", when: at(23, 12, 0), recent: ["폴바나", "더라멘"], people: [person(10000, null, "babyak"), person(10000, null, "babyak")] },
 ];
 
-const AVOID_TAGS = TOPICS.avoid.options.map((o) => o.value);
-
 // 앱이 모르는(null) 정보의 "실제 값". 시뮬레이션에서만 쓰는 가상의 값이다.
-function makeTruth(random, { closedRate, ingredientRate }) {
-  return Object.fromEntries(RESTAURANTS.map((r) => [r.name, {
-    open: random() >= closedRate,
-    ingredients: r.ingredients ?? INGREDIENTS.filter(() => random() < ingredientRate),
-  }]));
+function makeTruth(random, closedRate) {
+  return Object.fromEntries(RESTAURANTS.map((r) => [r.name, { open: random() >= closedRate }]));
 }
 
 // 에이전트의 함수를 쓰지 않고 원본 데이터로 따로 계산한다 (같은 버그를 공유하지 않도록)
 function violations(r, people, when, truth) {
   const found = [];
   const total = r.walk + r.walk + (r.moods.includes("quick") ? 20 : 35);
-  const eats = truth[r.name].ingredients.concat(r.moods.includes("spicy") ? "매운 음식" : []);
   people.forEach((p, i) => {
     if (r.price > p.budget) found.push(`${i + 1}번 예산`);
     if (total > p.time) found.push(`${i + 1}번 시간`);
-    if (p.avoid.some((a) => eats.includes(a))) found.push(`${i + 1}번 못 먹는 음식`);
   });
   const arrive = new Date(when.getTime() + r.walk * 60000);
   const clock = arrive.toTimeString().slice(0, 5);
@@ -71,7 +64,6 @@ function ballot(p, places, state, truth) {
     const broken = violations(r, [p], state.departAt, truth).join();
     if (broken.includes("예산")) return [r.name, { choice: "no", reason: "비싸요" }];
     if (broken.includes("1번 시간")) return [r.name, { choice: "no", reason: "멀어요" }];
-    if (broken.includes("못 먹는")) return [r.name, { choice: "no", reason: "못 먹어요" }];
     if (p.skip && r.category.includes(p.skip) && !state.relaxed.includes("skip")) return [r.name, { choice: "no", reason: "그냥 싫어요" }];
     return [r.name, { choice: r.moods.includes(p.mood) ? "like" : "ok" }];
   }));
@@ -85,11 +77,8 @@ function simulate({ people, when, recent = [] }, truth, random, strategy = "agen
     steps += 1;
     if (action.type === "ask") applyAnswer(state, action.topic, people.map((p) => p[action.topic]));
     if (action.type === "confirm") {
-      const avoid = people.flatMap((p) => p.avoid);
       applyConfirm(state, action.checks, Object.fromEntries(action.checks.map(({ r }) => {
-        const closed = violations(r, [], when, truth).length > 0;
-        const bad = closed || truth[r.name].ingredients.some((x) => avoid.includes(x));
-        return [r.name, bad ? "no" : "ok"];
+        return [r.name, violations(r, [], when, truth).length ? "no" : "ok"];
       })));
     }
     if (action.type === "relax") applyRelax(state, action.key);
@@ -111,7 +100,7 @@ function randomSituation(random) {
     return TOPICS[topic].options.find((o) => (x -= o.prior) < 0)?.value ?? TOPICS[topic].none;
   };
   const people = Array.from({ length: 2 + Math.floor(random() * 4) }, () =>
-    person(pick("budget"), pick("time"), AVOID_TAGS.filter((_, i) => random() < TOPICS.avoid.options[i].prior), pick("mood"), pick("skip")));
+    person(pick("budget"), pick("time"), pick("mood"), pick("skip")));
   const recent = RESTAURANTS.map((r) => ({ name: r.name, key: random() })).sort((a, b) => a.key - b.key).map((x) => x.name).slice(0, Math.floor(random() * 3));
   return { people, recent, when: at(21 + Math.floor(random() * 7), 11 + Math.floor(random() * 4), Math.floor(random() * 60)) };
 }
@@ -120,9 +109,9 @@ const average = (list) => list.reduce((a, b) => a + b, 0) / list.length;
 
 function runCriteria(seed = 2026) {
   const random = seeded(seed);
-  const hundred = Array.from({ length: 100 }, () => simulate(randomSituation(random), makeTruth(random, { closedRate: 0.15, ingredientRate: 0.25 }), random));
-  // 상황 10개와 3개에서는 앱이 모르는 정보를 "영업함, 못 먹는 재료 없음"으로 둔다
-  const calm = makeTruth(random, { closedRate: 0, ingredientRate: 0 });
+  const hundred = Array.from({ length: 100 }, () => simulate(randomSituation(random), makeTruth(random, 0.15), random));
+  // 상황 10개와 3개에서는 앱이 모르는 정보를 "영업함"으로 둔다
+  const calm = makeTruth(random, 0);
   const agent = SITUATIONS.map((s) => simulate(s, calm, random));
   const fixed = SITUATIONS.map((s) => simulate(s, calm, random, "fixed"));
   const fixedStop = SITUATIONS.map((s) => simulate(s, calm, random, "fixedStop"));

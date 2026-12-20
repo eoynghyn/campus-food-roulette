@@ -102,7 +102,7 @@ const perform = {
 
   async relax({ key, reason }) {
     await ask(`<h2>🔓 조건 하나를 풀게요: ${SOFT_LABELS[key]}</h2><p>${esc(reason)}</p>
-      <p class="note">예산, 못 먹는 음식, 남은 시간, 영업 여부는 풀지 않아요.</p>`, "계속하기");
+      <p class="note">예산, 남은 시간, 영업 여부는 풀지 않아요.</p>`, "계속하기");
     applyRelax(state, key);
   },
 

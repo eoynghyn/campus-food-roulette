@@ -6,7 +6,6 @@ const MIN_SHARE = 0.25; // 남은 후보의 25%도 못 줄일 것 같은 질문�
 const EAT_MINUTES = { quick: 20, normal: 35 }; // 주문부터 식사까지 걸리는 시간(가정)
 const LAST_ORDER = 20; // 문 닫기 20분 전까지는 도착해야 한다(가정)
 
-const INGREDIENTS = ["돼지", "소", "닭", "해산물", "밀가루", "유제품"];
 const CATEGORIES = ["한식", "중식", "일식", "양식", "분식"];
 
 // prior는 "보통 이 정도 비율로 답할 것"이라는 가정이다. 질문의 효과를 예상할 때만 쓰고, 조건 판단에는 쓰지 않는다.
@@ -19,19 +18,6 @@ const TOPICS = {
       { value: 9000, label: "9천원", prior: 0.25 },
       { value: 10000, label: "1만원", prior: 0.35 },
       { value: Infinity, label: "상관없음", prior: 0.25 },
-    ],
-  },
-  avoid: {
-    label: "못 먹는 음식", hard: true, multi: true,
-    question: "못 먹는 음식이 있어요? (없으면 그대로 두세요)",
-    options: [
-      { value: "매운 음식", label: "매운 음식", prior: 0.15 },
-      { value: "돼지", label: "돼지", prior: 0.05 },
-      { value: "소", label: "소", prior: 0.03 },
-      { value: "닭", label: "닭", prior: 0.03 },
-      { value: "해산물", label: "해산물", prior: 0.1 },
-      { value: "밀가루", label: "밀가루", prior: 0.05 },
-      { value: "유제품", label: "유제품", prior: 0.08 },
     ],
   },
   time: {
@@ -61,7 +47,7 @@ const TOPICS = {
     ],
   },
 };
-const FIXED_ORDER = ["budget", "avoid", "time", "mood", "skip"];
+const FIXED_ORDER = ["budget", "time", "mood", "skip"];
 const SOFT_LABELS = { recent: "최근 2번 간 곳 제외", mood: "기분", skip: "안 당기는 종류" };
 
 // ---------- 식당 하나에 대한 계산 ----------
@@ -69,7 +55,6 @@ const SOFT_LABELS = { recent: "최근 2번 간 곳 제외", mood: "기분", skip
 const toMinutes = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 const minutesNeeded = (r) => r.walk * 2 + (r.moods.includes("quick") ? EAT_MINUTES.quick : EAT_MINUTES.normal);
 const categoriesOf = (r) => r.category.split("·");
-const tagsOf = (r) => [...(r.ingredients ?? []), ...(r.moods.includes("spicy") ? ["매운 음식"] : [])];
 
 // 걸어서 도착하는 시각 기준 "open" | "closed" | "unknown"
 function openStatus(r, departAt) {
@@ -96,7 +81,7 @@ function openStatus(r, departAt) {
 function createState({ members, departAt, recent = [], restaurants = RESTAURANTS, answers = {} }) {
   return {
     members, departAt, recent, restaurants,
-    answers: { ...answers }, // { budget: [사람별 답], avoid: [[…], …], … }
+    answers: { ...answers }, // { budget: [사람별 답], time: […], … }
     learned: { budget: Infinity, time: Infinity }, // 투표에서 "안 돼요"의 이유로 새로 알게 된 조건
     rejected: {}, // { 식당: 거부한 이유 }
     confirmed: {}, // { 식당: "ok" | "no" | "unsure" }
@@ -126,8 +111,6 @@ function blockersOf(r, state) {
   if (state.confirmed[r.name] === "no") add("open", true, "확인 결과 안 됨");
   if (r.price > limitOf(state, "budget")) add("budget", true, "예산 초과");
   if (minutesNeeded(r) > limitOf(state, "time")) add("time", true, "시간 부족");
-  const avoided = tagsOf(r).filter((t) => (answers.avoid ?? []).flat().includes(t));
-  if (avoided.length) add("avoid", true, `${avoided.join("·")} 못 먹음`);
   if (state.rejected[r.name]) add("rejected", true, `투표에서 거부 (${state.rejected[r.name]})`);
 
   if (!relaxed.includes("recent") && state.recent.includes(r.name)) add("recent", false, "최근에 감");
@@ -146,8 +129,6 @@ function unknownsOf(r, state) {
   if (state.confirmed[r.name]) return [];
   const list = [];
   if (openStatus(r, state.departAt) === "unknown") list.push("지금 영업하는지");
-  const avoid = [...new Set((state.answers.avoid ?? []).flat())].filter((a) => INGREDIENTS.includes(a));
-  if (r.ingredients === null && avoid.length) list.push(`${avoid.join("·")} 재료가 들어가는지`);
   return list;
 }
 
@@ -194,7 +175,6 @@ function survival(topic, r, n) {
   switch (topic) {
     case "budget": return sum(options.filter((o) => o.value >= r.price)) ** n;
     case "time": return sum(options.filter((o) => o.value >= minutesNeeded(r))) ** n;
-    case "avoid": return options.filter((o) => tagsOf(r).includes(o.value)).reduce((p, o) => p * (1 - o.prior) ** n, 1);
     case "skip": return (1 - sum(options.filter((o) => categoriesOf(r).includes(o.value)))) ** n;
     case "mood": return moodWinners(n).reduce((total, w) => total + (!w.moods.length || w.moods.some((m) => r.moods.includes(m)) ? w.p : 0), 0);
   }
@@ -236,7 +216,7 @@ function decide(state, strategy = "agent") {
     if (!soft.length) {
       const counts = {};
       places.forEach((p) => p.blockers.filter((b) => b.hard).forEach((b) => (counts[b.key] = (counts[b.key] ?? 0) + 1)));
-      const names = { open: "영업", budget: "예산", time: "남은 시간", avoid: "못 먹는 음식", rejected: "투표 거부" };
+      const names = { open: "영업", budget: "예산", time: "남은 시간", rejected: "투표 거부" };
       Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => options.push({ label: names[k], value: `${c}곳이 걸림` }));
       return pick({ type: "giveup" }, "꼭 지켜야 하는 조건을 모두 만족하는 곳이 없어요. 조건을 몰래 어기지 않고 여기서 멈춰요.");
     }
@@ -263,11 +243,6 @@ function decide(state, strategy = "agent") {
   if (candidates.length > SHORTLIST && useful.length) {
     const best = strategy === "fixedStop" ? useful[0] : useful.reduce((a, b) => (b.gain > a.gain ? b : a));
     return pick({ type: "ask", topic: best.topic }, `후보가 ${candidates.length}곳이라 더 줄여야 해요. "${TOPICS[best.topic].label}" 질문이 평균 ${best.gain.toFixed(1)}곳을 줄일 것으로 예상돼서 효과가 가장 커요.`);
-  }
-
-  // 못 먹는 음식은 안전 문제라 효과가 작아도 추천 전에 반드시 묻는다
-  if (!state.answers.avoid) {
-    return pick({ type: "ask", topic: "avoid" }, "후보는 충분히 줄었지만, 못 먹는 음식은 안전과 관련돼서 추천하기 전에 꼭 물어봐요.");
   }
 
   const shortlist = [...candidates].sort((a, b) => placeScore(b, state) - placeScore(a, state)).slice(0, SHORTLIST);
@@ -309,11 +284,8 @@ function applyAnswer(state, topic, answers) {
 
 // results: { 식당: "ok" | "no" | "unsure" }
 function applyConfirm(state, checks, results) {
-  checks.forEach(({ r, unknowns }) => {
-    const result = results[r.name];
-    // 재료를 모르는 채로 추천하면 위험하므로, 재료 확인이 안 되면 뺀다
-    const needsIngredient = unknowns.some((u) => u.includes("들어가는지"));
-    state.confirmed[r.name] = result === "unsure" && needsIngredient ? "no" : result;
+  checks.forEach(({ r }) => {
+    state.confirmed[r.name] = results[r.name];
   });
   state.questions += 1;
 }
