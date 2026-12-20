@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>세종캠 점심 결정 에이전트</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>👥 세종캠 점심 결정 에이전트</h1>
+      <p class="sub">같이 먹을 사람들의 조건을 듣고 식당 하나로 정해 드려요</p>
+      <nav class="tabs"><a href="index.html" aria-current="page">👥 같이 정하기</a><a href="solo.html">🎲 혼자 룰렛</a></nav>
+    </header>
+
+    <section class="card" id="stage" aria-live="polite"></section>
+
+    <section class="card" id="board" hidden>
+      <h2 id="board-title"></h2>
+      <ul id="board-list" class="board-list"></ul>
+    </section>
+
+    <section class="card" id="log-card" hidden>
+      <h2>에이전트의 기록 <small>(무엇을 보고, 왜 골랐는지)</small></h2>
+      <ol id="log" class="log"></ol>
+    </section>
+
+    <p class="foot">재료 정보는 대표 메뉴 기준이에요. 알레르기가 있으면 식당에 직접 확인하세요. · <a href="test.html">합격 기준 테스트</a></p>
+  </main>
+
+  <script src="restaurants.js"></script>
+  <script src="common.js"></script>
+  <script src="wheel.js"></script>
+  <script src="agent.js"></script>
+  <script src="group.js"></script>
+</body>
+</html>

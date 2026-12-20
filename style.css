@@ -157,3 +157,28 @@ fieldset:disabled { opacity: 0.6; }
   font-weight: bold;
   text-decoration: none;
 }
+
+/* 같이 정하기 */
+[hidden] { display: none !important; }
+.tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+.tabs a { flex: 1; padding: 8px; text-align: center; text-decoration: none; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; }
+.tabs a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: bold; }
+#stage .spin { margin-top: 20px; }
+.names { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.names input, input[type=time] { width: 100%; min-width: 0; padding: 10px; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.turn { margin: 0 0 8px; color: var(--accent); }
+.note { margin: 12px 0; color: var(--muted); font-size: 0.9rem; }
+.reasons { display: none; margin-top: 8px; font-size: 0.85rem; }
+.vote:has(input[value=no]:checked) .reasons { display: flex; }
+.board-list, .log { list-style: none; margin: 0; padding: 0; }
+.board-list li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.board-list li:last-child, .log > li:last-child { border-bottom: 0; }
+.board-list .when { color: var(--muted); font-size: 0.85rem; text-align: right; }
+.board-list .out > span:first-child { color: var(--muted); text-decoration: line-through; }
+.log > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.log p { margin: 4px 0; font-size: 0.92rem; }
+.log details { color: var(--muted); font-size: 0.85rem; }
+.log details ul { margin: 4px 0; padding-left: 18px; }
+.tag { padding: 1px 6px; font-size: 0.75rem; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+.foot { color: var(--muted); font-size: 0.8rem; }
+.foot a, .sub a { color: var(--accent); }
