@@ -86,6 +86,8 @@ function openStatus(r, departAt) {
     const [start, end] = r.breakTime.map(toMinutes);
     if (now < end && now + LAST_ORDER > start) return "closed";
   }
+  const weekday = at.getDay() >= 1 && at.getDay() <= 5;
+  if (weekday && now >= toMinutes(WEEKDAY_LUNCH.from) && now <= toMinutes(WEEKDAY_LUNCH.to)) return "open";
   return r.hours && r.breakTime && r.closedDays ? "open" : "unknown";
 }
 
