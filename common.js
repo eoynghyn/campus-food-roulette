@@ -1,5 +1,5 @@
 // 혼자 룰렛(app.js)과 같이 정하기(group.js)가 함께 쓰는 값과 기록 함수
-const MOOD_LABELS = { spicy: "🌶️ 매운", quick: "⚡ 빠른", hearty: "🍚 든든한", babyak: "🤝 밥약" };
+const MOOD_LABELS = { spicy: "매운", quick: "빠른", hearty: "든든한", babyak: "밥약" };
 const HISTORY_KEY = "food-roulette-history";
 const EXCLUDE_COUNT = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;

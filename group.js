@@ -73,7 +73,7 @@ async function setup() {
   run();
 }
 
-const turn = (i) => `<p class="turn">📱 <b>${esc(state.members[i])}</b> 차례 (${i + 1}/${state.members.length})</p>`;
+const turn = (i) => `<p class="turn"><b>${esc(state.members[i])}</b> 차례 <span class="count">${i + 1}/${state.members.length}</span></p>`;
 const nextLabel = (i) => (i < state.members.length - 1 ? `${esc(state.members[i + 1])}에게 넘기기` : "에이전트에게 전달");
 
 // ---------- 행동별 화면 ----------
@@ -84,7 +84,7 @@ const perform = {
     const answers = [];
     for (let i = 0; i < state.members.length; i++) {
       const chips = t.options.map((o, k) => chip(t.multi ? "checkbox" : "radio", "a", k, o.label, t.multi ? "" : "required")).join("");
-      const data = await ask(`${turn(i)}<h2>${t.question}</h2><div class="chips">${chips}</div><p class="note">💡 ${esc(reason)}</p>`, nextLabel(i));
+      const data = await ask(`${turn(i)}<h2>${t.question}</h2><div class="chips">${chips}</div><p class="note">${esc(reason)}</p>`, nextLabel(i));
       const values = data.getAll("a").map((k) => t.options[k].value);
       answers.push(t.multi ? values : values[0]);
     }
@@ -96,12 +96,12 @@ const perform = {
       <div class="group"><h2>${r.name} <small>${placeMeta(r)}</small></h2>
         <p class="note">확인할 것: ${esc(unknowns.join(", "))}</p>
         <div class="chips">${chip("radio", r.name, "ok", "가도 괜찮아요", "required")}${chip("radio", r.name, "no", "안 돼요")}${chip("radio", r.name, "unsure", "모르겠어요")}</div></div>`).join("");
-    const data = await ask(`<h2>🔎 지도 앱이나 전화로 확인해 주세요</h2><p class="note">💡 ${esc(reason)}</p>${rows}`, "확인 결과 전달");
+    const data = await ask(`<h2>지도 앱이나 전화로 확인해 주세요</h2><p class="note">${esc(reason)}</p>${rows}`, "확인 결과 전달");
     applyConfirm(state, checks, Object.fromEntries(data));
   },
 
   async relax({ key, reason }) {
-    await ask(`<h2>🔓 조건 하나를 풀게요: ${SOFT_LABELS[key]}</h2><p>${esc(reason)}</p>
+    await ask(`<h2>조건 하나를 풀게요: ${SOFT_LABELS[key]}</h2><p>${esc(reason)}</p>
       <p class="note">예산, 남은 시간, 영업 여부는 풀지 않아요.</p>`, "계속하기");
     applyRelax(state, key);
   },
@@ -113,14 +113,14 @@ const perform = {
         <div class="group vote"><h2>${r.name} <small>${placeMeta(r)}</small></h2>
           <div class="chips">${chip("radio", r.name, "like", "👍 좋아요", "required")}${chip("radio", r.name, "ok", "👌 괜찮아요")}${chip("radio", r.name, "no", "🙅 안 돼요")}</div>
           <div class="chips reasons">${REJECT_REASONS.map((x, k) => chip("radio", `${r.name}-reason`, x, x, k === 3 ? "checked" : "")).join("")}</div></div>`).join("");
-      const data = await ask(`${turn(i)}<h2>이 중에 어디가 좋아요?</h2><p class="note">💡 ${esc(reason)}</p>${rows}`, nextLabel(i));
+      const data = await ask(`${turn(i)}<h2>이 중에 어디가 좋아요?</h2><p class="note">${esc(reason)}</p>${rows}`, nextLabel(i));
       ballots.push(Object.fromEntries(places.map((r) => [r.name, { choice: data.get(r.name), reason: data.get(`${r.name}-reason`) }])));
     }
     applyVote(state, places, ballots);
   },
 
   async roulette({ places, reason }) {
-    stage.innerHTML = `<h2>🎲 동점이에요!</h2><p class="note">💡 ${esc(reason)}</p>
+    stage.innerHTML = `<h2>동점이에요!</h2><p class="note">${esc(reason)}</p>
       <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><canvas id="wheel" width="600" height="600" aria-label="동점 룰렛"></canvas></div>
       <button class="spin">룰렛 돌리기</button>`;
     const wheel = createWheel(document.getElementById("wheel"));
@@ -156,11 +156,11 @@ function finish() {
   const r = state.decided;
   if (r) addToHistory(r.name);
   const relaxed = state.relaxed.length ? ` · 푼 조건: ${state.relaxed.map((k) => SOFT_LABELS[k]).join(", ")}` : "";
-  const warning = r && state.confirmed[r.name] === "unsure" ? `<p class="note">⚠️ 영업 여부를 확인하지 못했어요. 출발 전에 꼭 확인하세요.</p>` : "";
+  const warning = r && state.confirmed[r.name] === "unsure" ? `<p class="note warn">영업 여부를 확인하지 못했어요. 출발 전에 꼭 확인하세요.</p>` : "";
   stage.innerHTML = r
     ? `<div class="result"><p class="result-label">${state.members.length}명의 점심은</p><h2 class="result-name">${r.name}</h2>
        <p class="result-meta">${placeMeta(r)}</p><p class="note">질문 ${state.questions}번, 투표 ${state.votes}번 만에 결정${relaxed}</p>${warning}</div>`
-    : `<h2>😥 조건에 맞는 곳을 못 찾았어요</h2><p>${esc(state.log.at(-1).reason)}</p>
+    : `<h2>조건에 맞는 곳을 못 찾았어요</h2><p>${esc(state.log.at(-1).reason)}</p>
        <ul>${state.log.at(-1).options.map((o) => `<li>${esc(o.label)} — ${esc(o.value)}</li>`).join("")}</ul>`;
   stage.insertAdjacentHTML("beforeend", `<button class="spin" id="again">처음부터 다시</button>`);
   document.getElementById("again").addEventListener("click", setup);

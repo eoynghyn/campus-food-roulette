@@ -9,7 +9,8 @@
 <body>
   <main class="app">
     <header>
-      <h1>🧪 합격 기준 테스트</h1>
+      <p class="eyebrow">고려대 세종캠퍼스 · 점심</p>
+      <h1>합격 기준 테스트</h1>
       <p class="sub">이 페이지를 열 때마다 시뮬레이션을 새로 실행해요. <a href="index.html">앱으로 돌아가기</a></p>
     </header>
     <section class="card"><h2>결과</h2><ol id="criteria" class="log"></ol></section>
@@ -25,7 +26,7 @@
     const result = runCriteria();
     const end = (x) => x.state.decided?.name ?? "멈춤";
     const row = (a, b) => `<li><span>${a}</span><span class="when">${b}</span></li>`;
-    document.getElementById("criteria").innerHTML = result.criteria.map((c) => `<li><b>${c.pass ? "✅" : "❌"} ${c.name}</b><p>${c.detail}</p></li>`).join("");
+    document.getElementById("criteria").innerHTML = result.criteria.map((c) => `<li><b><span class="badge ${c.pass ? "pass" : "fail"}">${c.pass ? "통과" : "실패"}</span> ${c.name}</b><p>${c.detail}</p></li>`).join("");
     document.getElementById("situations").innerHTML = SITUATIONS.map((s, i) => row(s.name, `${result.agent[i].state.questions} / ${result.fixed[i].state.questions}`)).join("");
     document.getElementById("dead-ends").innerHTML = DEAD_ENDS.map((s, i) => row(s.name, `${result.deadEnds[i].state.relaxed.map((k) => SOFT_LABELS[k]).join(", ") || "안 풂"} → ${end(result.deadEnds[i])}`)).join("");
   </script>

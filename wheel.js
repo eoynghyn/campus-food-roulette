@@ -1,4 +1,4 @@
-const COLORS = ["#8b0029", "#c9a227", "#b23a5a", "#e0c36a", "#5e0a22", "#d9786f"];
+const COLORS = ["#9e1b32", "#e6dcc8", "#2b2824", "#c8a96a", "#6f1424", "#f3efe6"];
 const SPIN_TURNS = 5;
 
 function shortName(name) {
@@ -18,9 +18,9 @@ function createWheel(canvas) {
     if (items.length === 0) {
       ctx.beginPath();
       ctx.arc(c, c, radius, 0, Math.PI * 2);
-      ctx.fillStyle = "#cfc6ca";
+      ctx.fillStyle = "#d8d1c3";
       ctx.fill();
-      ctx.fillStyle = "#4a4145";
+      ctx.fillStyle = "#6e685e";
       ctx.font = "bold 30px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -40,14 +40,14 @@ function createWheel(canvas) {
       const colorIndex = i === items.length - 1 && i % COLORS.length === 0 && i > 0 ? 1 : i % COLORS.length;
       ctx.fillStyle = COLORS[colorIndex];
       ctx.fill();
-      ctx.strokeStyle = "#ffffff";
+      ctx.strokeStyle = "#fbf9f4";
       ctx.lineWidth = 3;
       if (items.length > 1) ctx.stroke();
 
       ctx.save();
       ctx.translate(c, c);
       ctx.rotate(start + seg / 2);
-      ctx.fillStyle = colorIndex % 2 === 1 ? "#2a1a1f" : "#ffffff";
+      ctx.fillStyle = colorIndex % 2 === 1 ? "#1d1b18" : "#fbf9f4";
       ctx.font = `bold ${items.length > 10 ? 22 : 28}px sans-serif`;
       ctx.textAlign = "right";
       ctx.textBaseline = "middle";
@@ -57,7 +57,7 @@ function createWheel(canvas) {
 
     ctx.beginPath();
     ctx.arc(c, c, 36, 0, Math.PI * 2);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fbf9f4";
     ctx.fill();
   }
 

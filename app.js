@@ -72,7 +72,7 @@ function render() {
 }
 
 function showResult(r) {
-  const moods = r.moods.map((m) => MOOD_LABELS[m] ?? m).join(" ");
+  const moods = r.moods.map((m) => MOOD_LABELS[m] ?? m).join(" · ");
   const map = r.mapUrl
     ? `<a class="map-link" href="${r.mapUrl}" target="_blank" rel="noopener">지도에서 보기 →</a>`
     : "";
