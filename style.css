@@ -203,7 +203,7 @@ fieldset:disabled { opacity: 0.6; }
   font-size: 0.78rem;
   font-weight: 600;
 }
-.result-name { margin: 6px 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; color: var(--accent); }
+.card .result-name { margin: 6px 0 8px; font-size: 1.7rem; letter-spacing: -0.02em; color: var(--accent); }
 .result-meta, .result-moods { margin: 4px 0; font-size: 0.95rem; }
 .result .note { border-left: 0; padding-left: 0; }
 .map-link {
@@ -282,3 +282,23 @@ fieldset:disabled { opacity: 0.6; }
 .badge.fail { background: var(--accent); color: var(--accent-text); }
 .foot { color: var(--muted); font-size: 0.8rem; }
 .foot a, .sub a { color: var(--text); text-underline-offset: 3px; }
+
+/* 컴퓨터 화면: 글씨를 키우고, 후보판이나 룰렛을 오른쪽 칸에 나란히 둔다 */
+@media (min-width: 900px) {
+  html { font-size: 18px; }
+  .app { max-width: 680px; }
+  .app:has(#board:not([hidden])), .app:has(#filters) {
+    max-width: 1120px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: 20px;
+    align-items: start;
+  }
+  .app > header { grid-column: 1 / -1; }
+  #stage, #filters { grid-area: 2 / 1; }
+  #log-card, #result { grid-area: 3 / 1; }
+  .foot, #history { grid-area: 4 / 1; }
+  #board, .wheel-card { grid-area: 2 / 2 / span 3; }
+  .wheel-wrap { width: min(100%, 420px); }
+}
